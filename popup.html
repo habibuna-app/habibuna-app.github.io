@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بطاقة اليوم</title>
+<!-- نافذة البطاقة التي تظهر على الشاشة في موعدها (نسخة الهاتف)، وتُستعمل للمعاينة في التطبيق.
+     بيانات البطاقة في الرابط بعد #، والأزرار تُبلغ النافذة عبر habibuna://open و habibuna://close -->
+<style>
+@font-face{font-family:Amiri;src:url(fonts/amiri-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Amiri;src:url(fonts/amiri-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Naskh;src:url(fonts/naskh-400.woff2) format('woff2')}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-700.woff2) format('woff2');font-weight:700}
+:root{--frame:#0f5c4d;--gold:#c9a24b;--paper:#f7f1e2;--ink:#1d2a28;--soft:#e4ece6}
+.t-navy{--frame:#17305c;--soft:#e2e7f0}.t-plum{--frame:#4a2a55;--soft:#ece3ee}.t-brown{--frame:#5b3a1e;--soft:#f0e6da}
+.t-slate{--frame:#3f4647;--soft:#e6e8e8}.t-ivory{--frame:#cdb67a;--gold:#a8822f;--ink:#3b2f12;--soft:#f1e8cf}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Tajawal,system-ui,sans-serif;color:var(--ink);overflow:hidden;
+  background:rgba(6,14,12,.8)}
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--frame) 70%,transparent),transparent 70%),
+             radial-gradient(90% 60% at 50% 100%,rgba(201,162,75,.18),transparent 70%);
+  animation:fade .5s ease-out both}
+.stage::before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23e9d8a6' stroke-width='1'%3E%3Crect x='18' y='18' width='24' height='24'/%3E%3Crect x='18' y='18' width='24' height='24' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E")}
+.greet{position:relative;color:#f3e7c4;font-family:Amiri,serif;font-size:1.15rem;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.35);animation:rise .7s .1s ease-out both}
+.greet small{display:block;font-family:Tajawal,sans-serif;font-size:.8rem;opacity:.8;margin-top:2px}
+.card{position:relative;width:min(100%,380px);max-height:calc(100% - 170px);display:flex;border-radius:24px;background:var(--frame);padding:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06) inset;animation:pop .75s .15s cubic-bezier(.2,.9,.25,1.15) both}
+.inner{position:relative;flex:1;min-height:0;overflow:auto;border-radius:14px;background:var(--paper);
+  background-image:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.7),transparent 60%);
+  padding:30px 24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 55%,transparent) inset}
+.corner{position:absolute;width:58px;height:58px;color:var(--gold);z-index:2;pointer-events:none}
+.tl{top:4px;left:4px}.tr{top:4px;right:4px;transform:scaleX(-1)}.bl{bottom:4px;left:4px;transform:scaleY(-1)}.br{bottom:4px;right:4px;transform:scale(-1,-1)}
+.kicker{font-family:Amiri,serif;font-size:1rem;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.num{display:flex;align-items:center;gap:10px;width:72%;margin:8px 0 4px}
+.num::before,.num::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.num::after{background:linear-gradient(-90deg,transparent,var(--gold))}
+.num span{width:34px;height:34px;border-radius:50%;background:var(--frame);color:#f3e7c4;display:grid;place-items:center;font-size:.85rem;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--gold)}
+.title{font-family:Amiri,serif;font-weight:700;font-size:1.55rem;line-height:1.5;color:var(--frame);margin:8px 0 6px}
+.t-ivory .title{color:#6e5518}
+.t-ivory .num span{background:#a8822f;color:#fff}
+.text{font-family:Naskh,'Noto Naskh Arabic',serif;font-size:1.2rem;line-height:2.05;margin:4px 0 6px;white-space:pre-line}
+.athar{margin:2px 0 4px;padding:7px 12px;border-radius:12px;background:rgba(201,162,75,.16);border:1px solid rgba(201,162,75,.5);font:400 .95rem/1.7 Tajawal,sans-serif;color:var(--ink)}
+.athar b{color:#a8822f}
+.news{margin:8px 34px 0;padding:6px 10px;border-radius:10px;border:1px dashed rgba(168,130,47,.7);font:500 .85rem/1.6 Tajawal,sans-serif;color:#7a5c1c;text-align:center}
+.divider{display:flex;align-items:center;gap:8px;width:62%;margin:12px 0 10px}
+.divider span{flex:1;height:1px;background:var(--gold)}
+.divider i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.src{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.82rem;opacity:.9}
+.src svg{color:var(--frame);margin-bottom:2px}
+.t-ivory .src svg{color:#8a6a22}
+.grade{opacity:.7;font-size:.76rem}
+.grade.weak{opacity:.6;font-size:.66rem;font-weight:300;font-style:italic;line-height:1.5}
+.chip{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:16px;background:var(--soft);color:var(--frame);font-size:.88rem;line-height:1.6}
+.t-ivory .chip{color:#6e5518}
+.actions{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,380px);animation:rise .7s .45s ease-out both}
+.pray{width:100%;border:none;border-radius:16px;padding:14px 18px;font:700 1.08rem Amiri,serif;color:#1d2a28;
+  background:linear-gradient(180deg,#e7c97a,#c9a24b);box-shadow:0 8px 22px rgba(201,162,75,.35),0 1px 0 rgba(255,255,255,.5) inset;cursor:pointer}
+.more{border:1px solid rgba(233,201,122,.7);border-radius:14px;background:rgba(255,255,255,.08);color:#f3e7c4;font:500 .98rem Tajawal,sans-serif;padding:9px 22px;cursor:pointer}
+.sheet[hidden]{display:none}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:5;display:flex;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none}
+.sheet .box{pointer-events:auto;width:min(100%,400px);max-height:78vh;display:flex;flex-direction:column;border-radius:22px 22px 18px 18px;background:var(--frame);padding:10px;box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:pop .45s ease-out both}
+.sheet .in{overflow:auto;border-radius:14px;background:var(--paper);padding:16px 18px 18px;text-align:right}
+.sheet h3{font:700 1.05rem Amiri,serif;color:var(--frame);margin:6px 0 4px;display:flex;align-items:center;gap:8px}
+.t-ivory .sheet h3{color:#6e5518}
+.sheet h3::after{content:"";flex:1;height:1px;background:var(--gold);opacity:.6}
+.sheet .nr{font-size:.82rem;opacity:.75;margin-bottom:4px}
+.sheet .mt{font-family:Naskh,'Noto Naskh Arabic',serif;font-size:1.05rem;line-height:2;margin:0 0 10px;white-space:pre-line}
+.sheet .ex{font-size:.74rem;opacity:.6;font-style:italic;margin:-6px 0 10px}
+.sheet .ss{font-size:.76rem;opacity:.7;margin:-4px 0 10px}
+.sheet .row{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.sheet .row button{border:none;border-radius:12px;padding:10px 16px;font:500 .92rem Tajawal,sans-serif;cursor:pointer;background:var(--soft);color:var(--frame)}
+.t-ivory .sheet .row button{color:#6e5518}
+.thumb{display:block;margin:2px auto 8px;width:84px;height:84px;border-radius:50%;padding:5px;box-sizing:border-box;background:#fffaf0;border:1.5px solid #c9a24b;box-shadow:0 0 0 3px #f6f0e1,0 0 0 4px rgba(201,162,75,.45);object-fit:contain}
+.thumb[hidden]{display:none}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.fav.on{background:rgba(233,201,122,.22);color:#ffe2a0}
+.x{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#f3e7c4;font-size:1.3rem;cursor:pointer;z-index:3}
+.bye .card{animation:out .55s ease-in both}.bye .greet,.bye .actions{animation:fadeout .4s ease-in both}
+.bye .stage{animation:fadeout .6s .15s ease-in both}
+.glow{position:fixed;left:50%;top:50%;width:10px;height:10px;border-radius:50%;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 0 rgba(233,201,122,.7)}
+.bye .glow{animation:glow .7s ease-out both}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.94)}}
+@keyframes out{to{opacity:0;transform:translateY(-24px) scale(.97)}}
+@keyframes glow{0%{opacity:1;box-shadow:0 0 0 0 rgba(233,201,122,.7)}100%{opacity:0;box-shadow:0 0 0 60vmax rgba(233,201,122,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-height:640px){.inner{padding:22px 18px 14px}.text{font-size:1.08rem;line-height:1.9}.title{font-size:1.35rem}.greet small{display:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <button class="x" id="x" aria-label="إغلاق">×</button>
+  <div class="greet" id="greet"></div>
+  <article class="card" id="card">
+    <div class="inner">
+      <svg class="corner tl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2h56M2 2v56" stroke-width="2.4"/><path d="M10 10h40M10 10v40"/><g transform="translate(34 34)"><rect x="-15" y="-15" width="30" height="30"/><rect x="-15" y="-15" width="30" height="30" transform="rotate(45)"/><circle r="5.5"/></g><path d="M34 19v-9M19 34h-9M49 34h9M34 49v9"/></g></svg>
+      <div class="kicker" id="kicker"></div>
+      <div class="num"><span id="num"></span></div>
+      <h1 class="title" id="title"></h1>
+      <p class="text" id="text"></p>
+      <img class="thumb" id="thumb" alt="" hidden>
+      <p class="athar" id="athar" hidden><b>✦ جرّب:</b> <span id="atharT"></span></p>
+      <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+      <div class="src">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg>
+        <div id="source"></div>
+        <div class="grade" id="grade"></div>
+        <div class="grade weak" id="shifa" hidden>ذكره القاضي عياض في الشفا</div>
+        <div class="grade weak" id="abr" hidden>✂ اختصرنا الحديث، ونصّه كاملًا تحت البطاقة</div>
+      </div>
+      <div class="chip" id="chip"></div>
+      <p class="news" id="news" hidden>جديد ✦ زرّ الصلاة على النبي ﷺ على شاشتك الرئيسية، فعّله من التطبيق</p>
+    </div>
+  </article>
+  <div class="actions">
+    <button class="pray" id="pray">اللهم صلِّ وسلِّم على نبيّنا محمد</button>
+    <div class="row2"><button class="more" id="more">نص الحديث والشرح</button><button class="more fav" id="fav">♡ المفضلة</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="box"><div class="in" id="sin"></div></div></div>
+<div class="glow"></div>
+<script>
+(function () {
+  var MARK = { 'ضحكه': '☺', 'ملاطفاته': '❀', 'فرحه': '☀', 'ما يحبه': '♥', 'بكاؤه': '◌', 'وصاياه': '✎', 'الملامح والشكل': '◈', 'التواضع': '❖',
+    'تعامله مع الخدم': '✦', 'رحمته بالأطفال': '✿', 'كرمه': '❂', 'رحمته بغير المسلمين': '☪', 'حبه لأمته': '♡', 'رحمته بأعدائه': '❋',
+    'محبة الصحابة له': '❤', 'شجاعته': '⚔', 'حلمه ويُسره': '☘', 'رفقه وتعليمه': '✧', 'مع أهله': '⌂', 'مكانته وفضله': '★', 'قالوا عنه': '❝', 'مواقف من السيرة': '⚑', 'سيرته في سطور': '✪', 'أهل بيته وأصحابه': '✤', 'كن مثله': '❀', 'من دلائل نبوّته': '✸', 'عدله وصدقه وأمانته': '⚖︎', 'زهده': '◇', 'عبادته': '☾',
+    'رحمته بالحيوان': '✾', 'وفاؤه': '❁', 'صبره': '✥', 'دعاؤه لأصحابه': '✺', 'رحمته ورأفته': '❦', 'حياته اليومية': '◎', 'الصلاة عليه': '❉' };
+  var GREET = [['صباح النور ☀', 'موقفٌ من حياته ﷺ يرافقك اليوم'], ['وقفة قصيرة مع الحبيب ﷺ', 'دقيقة تُنعش قلبك وسط يومك'], ['مساء الخير 🌙', 'اختم يومك بالصلاة على الحبيب ﷺ']];
+  var d = {};
+  try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  var c = d.card || { title: 'كان يخدم أهله', text: 'كان رسول الله ﷺ يكون في بيته في مهنة أهله، أي في خدمتهم، فإذا حضرت الصلاة خرج إلى الصلاة.', source: 'البخاري (676)', grade: 'صحيح — البخاري', chapter: 'مع أهله', theme: 'emerald' };
+  var reminder = c.chapter === 'الصلاة عليه';
+  var tl = document.querySelector('.corner.tl');
+  ['tr', 'bl', 'br'].forEach(function (k) { var e = tl.cloneNode(true); e.setAttribute('class', 'corner ' + k); tl.parentNode.append(e); });
+  var $ = function (id) { return document.getElementById(id); };
+  document.body.className = 't-' + (c.theme || 'emerald');
+  var g = GREET[d.slot] || GREET[0];
+  $('greet').innerHTML = '';
+  $('greet').append(g[0]);
+  var s = document.createElement('small'); s.textContent = g[1]; $('greet').append(s);
+  $('kicker').textContent = c.kick ? c.kick : c.dalail ? 'من دلائل الخيرات' : reminder ? 'تذكير' : c.qalu ? 'قالوا عنه ﷺ' : c.chapter === 'سيرته في سطور' ? 'تعرّف عليه ﷺ' : c.dua ? 'من دعائه ﷺ' : 'من مواقف النبي ﷺ';
+  $('num').textContent = reminder ? '❉' : '✦';
+  $('title').textContent = reminder ? 'صلِّ على الحبيب ﷺ' : c.title;
+  $('text').textContent = c.text;
+  var setAthar = function (t) { $('atharT').textContent = t || ''; $('athar').hidden = !t; };
+  setAthar(c.athar);
+  // النافذة لا تفتح التطبيق (قرار المستخدم 2026-11-18): السطر للإعلام فقط
+  if (d.news) { $('news').hidden = false; }
+  $('source').textContent = 'المصدر: ' + c.source;
+  if (c.qalu) { $('source').textContent = 'المصدر:'; var en = document.createElement('div'); en.dir = /[A-Za-z]/.test(c.source) ? 'ltr' : 'rtl'; en.style.unicodeBidi = 'isolate'; en.textContent = c.source; $('source').append(en); }
+  $('grade').textContent = c.grade;
+  // الرسم داخل البطاقة تحت النص (مثل التطبيق)؛ يصغر مع النص الطويل
+  if (c.art) { var th = $('thumb'); th.src = c.art; th.hidden = false; if ((c.text || '').length > 150) { th.style.width = th.style.height = '66px'; } th.onerror = function () { th.hidden = true; }; }
+  if (c.weak) $('grade').classList.add('weak');
+  if (c.shifa) $('shifa').hidden = false;
+  if (c.abridged) $('abr').hidden = false;
+  $('chip').textContent = (MARK[c.chapter] || '✦') + '  ' + c.chapter;
+  // «نص الحديث والشرح» داخل النافذة نفسها (النسخة 3.35؛ كان رابطًا إلى التطبيق فظنّه المستخدم جملة إخبارية)
+  var label = function () {
+    var m = !!c.matn, h = !!c.sharhText;
+    $('more').textContent = m && h ? 'نص الحديث والشرح' : m ? 'نص الحديث كاملًا' : 'شرح موجز';
+    // بلا نص حديث ولا شرح لا يظهر الزرّ (لم يعد يفتح التطبيق)
+    $('more').style.display = m || h ? '' : 'none';
+  };
+  label();
+  var add = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; $('sin').append(e); };
+  var openSheet = function () {
+    $('sin').innerHTML = '';
+    if (c.matn) {
+      add('h3', '', 'نص الحديث');
+      if (c.narr) add('div', 'nr', 'عن ' + c.narr);
+      add('p', 'mt', c.matn);
+      if (c.excerpt) add('div', 'ex', 'مقتطف من الحديث الطويل');
+    }
+    if (c.sharhText) {
+      add('h3', '', 'شرح موجز');
+      add('p', 'mt', c.sharhText);
+      if (c.sharhSrc) add('div', 'ss', c.sharhSrc);
+    }
+    var row = document.createElement('div'); row.className = 'row';
+    var b1 = document.createElement('button'); b1.textContent = 'رجوع'; b1.onclick = function () { $('sheet').hidden = true; };
+    row.append(b1); $('sin').append(row);
+    $('sheet').hidden = false; $('sin').scrollTop = 0;
+  };
+  var send = function (what) {
+    if (window.parent !== window) window.parent.postMessage({ habibunaPopup: what }, '*');
+    else location.href = 'habibuna://' + what;
+  };
+  // زر الصلاة عليه ﷺ يغلق النافذة بهدوء، و«اقرأ المصدر» يفتح البطاقة في التطبيق
+  var leave = function (what, slow) {
+    document.documentElement.classList.add('bye');
+    setTimeout(function () { send(what); }, slow ? 650 : 380);
+  };
+  // الضغط على الصلاة عليه ﷺ يُحسب في عدّاد المستخدم (في هاتفه وحده)، ثم تُغلق النافذة
+  $('pray').onclick = function () { leave('pray', true); };
+  $('x').onclick = function () { leave('close'); };
+  // ♡ المفضلة من النافذة نفسها (اقتراح مستخدمة): لا تُغلق النافذة، ويأخذها التطبيق عند فتحه
+  var fav = /[?&]fav=1/.test(location.search);
+  var favLabel = function () { $('fav').textContent = fav ? '♥ في المفضلة' : '♡ المفضلة'; $('fav').classList.toggle('on', fav); };
+  favLabel();
+  $('fav').style.display = c.id ? '' : 'none';
+  $('fav').onclick = function () { fav = !fav; favLabel(); send(fav ? 'fav/1' : 'fav/0'); };
+  $('more').onclick = function () { if (c.matn || c.sharhText) openSheet(); };
+  // نص البطاقة قد يُصحَّح بعد جدولة النافذة (تُجدول لثلاثين يومًا): نأخذ أحدث نص من الموقع إن أمكن، وإلا بقي المحفوظ
+  if (c.id && window.fetch) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) setTimeout(function () { ctl.abort(); }, 5000);
+    fetch('https://mouhamedali92rahali-cpu.github.io/habibuna-app/cards.json', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var n = (j.cards || []).filter(function (x) { return x.id === c.id; })[0];
+        if (!n) return;
+        if (n.text && n.text !== c.text) $('text').textContent = n.text;
+        setAthar(n.athar);
+        if (n.source) $('source').textContent = 'المصدر: ' + n.source;
+        if (n.grade) $('grade').textContent = n.grade;
+        $('grade').classList.toggle('weak', !!n.weak);
+        $('abr').hidden = !(n.abridged && !n.same);
+        if (!reminder && n.title) $('title').textContent = n.title;
+        if (n.hadith && !n.same) { c.matn = n.hadith.matn; c.narr = n.hadith.narrator || ''; c.excerpt = !!n.hadith.excerpt; } else c.matn = '';
+        c.sharhText = n.sharh ? n.sharh.text : ''; c.sharhSrc = n.sharh ? n.sharh.source : '';
+        label();
+      })
+      .catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
